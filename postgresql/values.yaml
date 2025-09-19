@@ -1,0 +1,24 @@
+# https://github.com/bitnami/charts/tree/main/bitnami/postgresql
+
+image:
+    debug: true
+
+architecture: "replication"
+
+
+# global:
+#   postgresql:
+#     auth:
+#       postgresPassword: <add from cli with --set-string>
+
+primary:
+
+  resources:
+    requests:
+      memory: "100Mi"
+      cpu: "10m"
+    limits:
+      memory: 4Gi
+      cpu: 2000m
+
+

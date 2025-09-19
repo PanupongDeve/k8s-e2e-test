@@ -1,0 +1,51 @@
+# apiVersion: cert-manager.io/v1
+# kind: Certificate
+# metadata:
+#   name: ttssdev-k8s-01-cluster-cert
+# spec:
+#   dnsNames:
+#     - ttssdev-k8s-01-cluster.example.dev
+#   issuerRef:
+#     kind: ClusterIssuer
+#     name: letsencrypt-prod-cluster-issuer
+#   secretName: ttssdev-k8s-01-cluster-cert
+---
+
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: ttssdev-k8s-01-cluster-proxy
+spec:
+  virtualhost:
+    fqdn: ttssdev-k8s-01-cluster.example.dev
+    # tls:
+    #   passthrough: true
+    #   secretName: e2e-test-cert
+  routes:
+    - conditions:
+        - prefix: /api
+      services:
+        - name: kubernetes
+          port: 443
+          protocol: tls
+      pathRewritePolicy:
+        replacePrefix:
+          - replacement: /
+      timeoutPolicy:
+        response: 10m
+    - conditions:
+        - prefix: /
+      services:
+        - name: hello-kubernetes
+          port: 80
+      pathRewritePolicy:
+        replacePrefix:
+          - replacement: /
+      timeoutPolicy:
+        response: 10m
+  includes:
+    - name: kubernetes-dashboard-proxy
+      namespace: kubernetes-dashboard
+      conditions:
+        - prefix: /kubernetes-dashboard
+---

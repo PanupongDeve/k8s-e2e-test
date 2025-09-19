@@ -1,0 +1,13 @@
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: postgres-e2e-proxy
+  namespace: e2e-test
+spec:
+  virtualhost:
+    fqdn: ttssdev-e2e-db.example.dev
+  tcpproxy:
+    services:
+      - name: postgresql-primary        
+        port: 5432
+---

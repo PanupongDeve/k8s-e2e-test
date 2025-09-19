@@ -1,0 +1,33 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: e2e-test-cert
+  namespace: e2e-test
+spec:
+  dnsNames:
+    - e2e-test.example.dev
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod-cluster-issuer
+  secretName: e2e-test-cert
+---
+
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: e2e-test-proxy
+  namespace: e2e-test
+spec:
+  virtualhost:
+    fqdn: e2e-test.example.dev
+    tls:
+      secretName: e2e-test-cert
+  routes:
+    - conditions:
+        - prefix: /
+      services:
+        - name: nginx-service
+          port: 80
+      timeoutPolicy:
+        response: 10m
+---
